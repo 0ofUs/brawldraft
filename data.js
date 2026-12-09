@@ -106,8 +106,6 @@ window.BRAWL_DATA = {
      --------------------------------------------------------------- */
   maps: {
     "Gem Grab": {
-      // new in the November 2026 update:
-      "Emotional Detachment": null, "Don't Leaf Me": null, "Ravenous Rapids": null,
       "Hard Rock Mine": "mixed", "Crystal Arcade": "mixed", "Deathcap Trap": "mixed", "Gem Fort": "closed",
       "Undermine": "mixed", "Double Swoosh": "closed", "Rustic Arcade": "mixed", "Open Space": "open",
       "Lilygear Lake": null, "Local Restaurants": null, "On A Roll": null, "Storage Sector": null,
@@ -116,8 +114,6 @@ window.BRAWL_DATA = {
       "Satomi Springs": null, "Ancestral Roots": null, "Bottom Two": null, "Let Me Dance": null, "Dungeon Train": null
     },
     "Brawl Ball": {
-      // new in the November 2026 update:
-      "Human Nature": null, "Passing Through": null, "Front Tackle": null,
       "Backyard Bowl": "mixed", "Triple Dribble": "mixed", "Pinhole Punt": "open", "Sneaky Fields": "closed",
       "Super Beach": "mixed", "Pinball Dreams": "mixed", "Center Stage": "mixed", "Beach Ball": "open",
       "Sunny Soccer": "closed", "Priceless Cactus": null, "Rooftop Runners": null, "Grass Knot": null,
@@ -126,32 +122,24 @@ window.BRAWL_DATA = {
       "Deadlock": null, "In Demand": null, "Pump It Up": null
     },
     "Hot Zone": {
-      // new in the November 2026 update:
-      "Framework": null, "Sectioned": null, "Sunken Harbor": null,
       "Open Business": "mixed", "Parallel Plays": "mixed", "Ring Of Fire": "mixed", "Dueling Beetles": "mixed",
       "Open Zone": "open", "Fishing Bed": null, "Abracadabra": null, "In The Liminal": null, "Playmaker": null,
       "Back Shuffle": null, "Zone Splitting": null, "Ticket To Die": null, "Tax Evasion": null,
       "Golden Bay": null, "Hyacinth House": null, "Reach For The Stars": null, "Under Pressure": null, "Tread Carefully": null
     },
     "Heist": {
-      // new in the November 2026 update:
-      "Printstream": null, "Fires Across": null, "On The Lookout": null,
       "Kaboom Canyon": "mixed", "Safe Zone": "open", "Hot Potato": "closed", "Bridge Too Far": "mixed",
       "Pit Stop": "mixed", "Gg 2.0": null, "Plain Text": null, "Subway Turfers": null, "Zip Zap Zoom": null,
       "Corner Cave": null, "All Things Wicked": null, "Photic Doom": null, "Aridity": null, "Quintillion": null,
       "Tuning Fork": null, "Perpetual Motion": null, "Eating Good": null, "Hot Tubs": null, "Jedna": null
     },
     "Bounty": {
-      // new in the November 2026 update:
-      "Endothermic Shift": null, "Eye Of The Beholder": null, "Sudden Movement": null,
       "Shooting Star": "open", "Hideout": "closed", "Layer Cake": "mixed", "Dry Season": "mixed",
       "No Excuses": null, "Dont Turn Around": null, "Side By Side": null, "Brace For Impact": null,
       "Starrburst": null, "Wall Hugging": "closed", "Choral Chambers": null, "Watermelons": null,
       "Hit And Run": null, "Supercut": null, "Tasty Berry": null, "Alchemy": null
     },
     "Knockout": {
-      // new in the November 2026 update:
-      "Sound Waves": null, "Dry Run": null, "Pincer Movement": null,
       "Goldarm Gulch": "mixed", "Belles Rock": "mixed", "Deep End": "mixed", "Flaring Phoenix": "mixed",
       "Flowing Springs": "mixed", "New Perspective": "mixed", "Out In The Open": "open",
       "Healthy Middle Ground": null, "New Horizons": null, "Four Levels": null, "Double Decker": null,
