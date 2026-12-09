@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BrawlDraft">
+<meta name="theme-color" content="#14121f">
+<title>BrawlDraft</title>
+<link rel="icon" href="img/brawlers/16000110.png">
+<link rel="apple-touch-icon" href="img/brawlers/16000110.png">
+<style>
+  :root {
+    --bg: #14121f; --panel: #1f1c30; --panel2: #29253f; --line: #3a3558;
+    --text: #f2f0ff; --muted: #a9a3c9; --accent: #ffc928; --accent2: #ff9f1c;
+    --good: #4ade80; --bad: #ff6b6b; --enemy: #ff5d73; --team: #4cc3ff; --ban: #8a8aa0;
+    --S: #ff5d73; --A: #ff9f1c; --B: #ffd23f; --C: #7bd389; --D: #8a8aa0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  button, input, select { font: inherit; color: inherit; }
+  header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+    padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: #100e1a; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: .5px; color: var(--accent); white-space: nowrap; }
+  nav { display: flex; gap: 4px; margin-left: auto; }
+  nav button { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--muted); }
+  nav button.on { background: var(--accent); color: #1a1400; border-color: var(--accent); font-weight: 700; }
+  .lang { padding: 4px 6px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  main { padding: 10px 12px calc(env(safe-area-inset-bottom) + 30px); max-width: 1400px; margin: 0 auto; }
+  section[hidden] { display: none !important; }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+  .chip.on { background: var(--accent); color: #1a1400; border-color: var(--accent); font-weight: 700; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  select { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-width: 100%; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12.5px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  @media (min-width: 900px) { .layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+    .right { position: sticky; top: 60px; max-height: calc(100vh - 70px); overflow-y: auto; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .card h2 { margin: 0 0 8px; font-size: 15px; }
+  .card h3 { margin: 10px 0 6px; font-size: 14px; }
+
+  /* draft slots */
+  .group { display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: center; padding: 6px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
+  .group + .group { margin-top: 4px; }
+  .group.on { border-color: var(--accent); background: var(--panel2); }
+  .group .lbl { font-weight: 700; font-size: 13px; line-height: 1.15; }
+  .group .lbl small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .group[data-g="enemy"] .lbl { color: var(--enemy); }
+  .group[data-g="team"] .lbl { color: var(--team); }
+  .group[data-g="bans"] .lbl { color: var(--ban); }
+  .slots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .slot { width: 52px; height: 52px; border-radius: 10px; border: 2px dashed var(--line); display: grid; place-items: center; position: relative; background: #17152a; padding: 0; }
+  .bans .slot { width: 40px; height: 40px; }
+  .slot.filled { border-style: solid; cursor: pointer; }
+  .group[data-g="enemy"] .slot.filled { border-color: var(--enemy); }
+  .group[data-g="team"] .slot.filled { border-color: var(--team); }
+  .group[data-g="bans"] .slot.filled { border-color: var(--ban); filter: grayscale(.7); }
+  .slot img, .slot .ph { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+  .slot .x { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%; background: #000; border: 1px solid var(--line); font-size: 11px; line-height: 16px; text-align: center; }
+  .slot .nm { position: absolute; bottom: -2px; left: -4px; right: -4px; font-size: 9.5px; text-align: center; background: rgba(0,0,0,.75); border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tools { display: flex; gap: 6px; margin-top: 8px; }
+  .btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #1a1400; border-color: var(--accent); font-weight: 700; }
+
+  /* pool */
+  .search { width: 100%; background: #0f0d1a; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px; outline: none; }
+  .search:focus { border-color: var(--accent); }
+  .pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 8px; max-height: 46vh; overflow-y: auto; padding: 2px; }
+  @media (min-width: 900px) { .pool { max-height: none; } }
+  .tile { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 2px 3px; cursor: pointer; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .tile:hover { border-color: var(--accent); }
+  .tile.first { outline: 2px solid var(--accent); }
+  .tile.used { opacity: .28; }
+  .tile img, .tile .ph { width: 46px; height: 46px; object-fit: contain; }
+  .tile .name { font-size: 10.5px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tier { position: absolute; top: 2px; left: 2px; font-size: 10px; font-weight: 800; border-radius: 4px; padding: 0 4px; color: #160f00; }
+  .t-S { background: var(--S); } .t-A { background: var(--A); } .t-B { background: var(--B); } .t-C { background: var(--C); } .t-D { background: var(--D); }
+  .ph { display: grid; place-items: center; border-radius: 8px; font-weight: 800; font-size: 15px; color: #fff; background: #4b4470; }
+
+  /* recommendations */
+  .rec { display: grid; grid-template-columns: 44px 1fr; gap: 8px; padding: 7px 4px; border-top: 1px solid var(--line); cursor: pointer; }
+  .rec:first-of-type { border-top: 0; }
+  .rec img, .rec .ph { width: 44px; height: 44px; object-fit: contain; }
+  .rec .top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rec .nm { font-weight: 700; }
+  .rec .tier { position: static; }
+  .bar { height: 5px; background: #0f0d1a; border-radius: 3px; margin: 3px 0 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  .why { display: flex; flex-wrap: wrap; gap: 4px; }
+  .why span { font-size: 12px; background: #183327; color: #b9f5cf; border-radius: 6px; padding: 1px 6px; }
+  .why span.neg { background: #3a1820; color: #ffc1c8; }
+  .why span.neu { background: var(--panel2); color: var(--muted); }
+  .enemies { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .ecard { background: var(--panel2); border-radius: 10px; padding: 8px; border-left: 3px solid var(--enemy); }
+  .ecard .head { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+  .ecard .head img, .ecard .head .ph { width: 32px; height: 32px; }
+  .cline { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 13px; cursor: pointer; }
+  .cline img, .cline .ph { width: 26px; height: 26px; object-fit: contain; flex: none; }
+  .cline .ph { font-size: 11px; }
+  .cline b { white-space: nowrap; }
+  .cline .r { color: var(--muted); font-size: 12px; }
+  .hc { color: var(--accent); font-size: 11px; }
+  .tips { margin: 6px 0 0; padding-left: 18px; }
+  .tips li { margin: 2px 0; }
+  .inline-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mini { display: flex; align-items: center; gap: 4px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px 2px 2px; cursor: pointer; font-size: 13px; }
+  .mini img, .mini .ph { width: 28px; height: 28px; object-fit: contain; }
+  .mini .ph { font-size: 11px; }
+  .mini.used { opacity: .35; text-decoration: line-through; }
+
+  /* meta tab */
+  .tierrow { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: start; padding: 6px 0; border-top: 1px solid var(--line); }
+  .tierrow .tl { font-weight: 900; font-size: 20px; text-align: center; border-radius: 8px; color: #160f00; padding: 6px 0; }
+  .tierrow .pool { max-height: none; margin: 0; }
+
+  /* modal */
+  .modal { position: fixed; inset: 0; background: rgba(5,4,12,.7); z-index: 50; display: grid; place-items: center; padding: 12px; }
+  .modal[hidden] { display: none; }
+  .modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; width: min(560px, 100%); max-height: 88vh; overflow-y: auto; padding: 14px; }
+  .modal .mh { display: flex; gap: 10px; align-items: center; }
+  .modal .mh img, .modal .mh .ph { width: 64px; height: 64px; object-fit: contain; }
+  .modal .mh h2 { margin: 0; }
+  .tagl { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .tagl span { font-size: 12px; background: var(--panel2); border-radius: 6px; padding: 1px 6px; color: var(--muted); }
+  .mapbtn { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px 3px 3px; min-height: 36px; max-width: 100%; cursor: pointer; }
+  .mapbtn:hover { border-color: var(--accent); }
+  .mapbtn .mthumb { width: 30px; height: 30px; object-fit: cover; border-radius: 5px; }
+  .mapbtn .mtxt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; }
+  .mapbtn .caret { color: var(--muted); }
+  .mapbox { width: min(900px, 100%); }
+  .mapgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  @media (max-width: 480px) { .mapgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mapcard { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 6px; cursor: pointer; text-align: center; min-width: 0; }
+  .mapcard:hover { border-color: var(--accent); }
+  .mapcard.on { border-color: var(--accent); background: #3a3320; }
+  .mapcard img, .mapcard .mnoimg { width: 100%; height: 130px; object-fit: contain; border-radius: 6px; background: #0f0d1a; }
+  .mapcard .mnoimg { display: grid; place-items: center; font-size: 22px; color: var(--muted); height: 54px; }
+  .mapcard .mn { font-weight: 700; font-size: 13px; line-height: 1.2; }
+  .mapcard .men { font-size: 11px; color: var(--muted); }
+  .mapcard .mtype { font-size: 11px; color: var(--accent); min-height: 13px; }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%); background: #000; border: 1px solid var(--accent); padding: 8px 14px; border-radius: 10px; z-index: 60; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 480px) {
+    #updated { display: none; }
+    .bans .slot { width: 33px; height: 33px; }
+    .bans .slot .nm { display: none; }
+    .group { grid-template-columns: 62px 1fr; }
+    .tools span { display: none; }
+  }
+  pre { white-space: pre-wrap; background: #0f0d1a; padding: 8px; border-radius: 8px; font-size: 12px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>BrawlDraft</h1>
+  <span class="muted small" id="updated"></span>
+  <nav>
+    <button data-tab="draft" class="on" data-i18n="tab.draft">Draft</button>
+    <button data-tab="meta" data-i18n="tab.meta">Meta</button>
+    <button data-tab="info" data-i18n="tab.info">Info</button>
+  </nav>
+  <select id="langSel" aria-label="Language / Язык / Мова" class="lang">
+    <option value="en">EN</option>
+    <option value="ru">RU</option>
+    <option value="uk">UA</option>
+  </select>
+</header>
+
+<main>
+  <!-- ================= DRAFT ================= -->
+  <section id="tab-draft">
+    <div class="chips" id="modeChips"></div>
+    <div class="row">
+      <button id="mapBtn" class="mapbtn" type="button" aria-label="Map"></button>
+      <select id="typeSel" aria-label="Map type">
+        <option value="auto" data-i18n="type.auto">Map type: auto</option>
+        <option value="open" data-i18n="type.open">Open (long range)</option>
+        <option value="mixed" data-i18n="type.mixed">Mixed</option>
+        <option value="closed" data-i18n="type.closed">Closed (walls/bushes)</option>
+      </select>
+      <span class="muted small" id="mapNote"></span>
+    </div>
+
+    <div class="layout">
+      <div class="left">
+        <div class="card">
+          <div class="group on" data-g="enemy"><div class="lbl"><span data-i18n="grp.enemy">Enemy</span><small data-i18n="grp.enemy.sub">tap to add here</small></div><div class="slots" id="slots-enemy"></div></div>
+          <div class="group" data-g="team"><div class="lbl"><span data-i18n="grp.team">My team</span><small data-i18n="grp.opt">optional</small></div><div class="slots" id="slots-team"></div></div>
+          <div class="group bans" data-g="bans"><div class="lbl"><span data-i18n="grp.bans">Bans</span><small data-i18n="grp.opt">optional</small></div><div class="slots" id="slots-bans"></div></div>
+          <div class="tools">
+            <button class="btn" id="resetBtn" data-i18n="reset">Reset draft</button>
+            <span class="muted small" style="align-self:center" data-i18n="hint">Tap a row to choose where picks go. Tap a pick to remove it.</span>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <input class="search" id="search" type="search" data-i18n-ph="search.ph" placeholder="Search brawler (Enter = add top match)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <div class="pool" id="pool"></div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="card" id="recCard">
+          <h2 id="recTitle">Best picks</h2>
+          <div id="recs"></div>
+        </div>
+        <div class="card" style="margin-top:10px" id="enemyCard">
+          <h2 data-i18n="enemy.title">Counters to each enemy pick</h2>
+          <div class="enemies" id="perEnemy"></div>
+        </div>
+        <div class="card" style="margin-top:10px" id="banCard">
+          <h2 data-i18n="ban.title">Ban ideas &amp; tips</h2>
+          <div id="banBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= META ================= -->
+  <section id="tab-meta" hidden>
+    <div class="chips" id="metaChips"></div>
+    <div id="metaBody" style="margin-top:8px"></div>
+  </section>
+
+  <!-- ================= INFO ================= -->
+  <section id="tab-info" hidden>
+    <div class="card">
+      <h2 data-i18n="info.title">About the data</h2>
+      <div id="infoBody"></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <h2 data-i18n="check.title">Check for new brawlers</h2>
+      <p class="muted small" data-i18n="check.desc">Asks Brawlify's free public API for the current roster and lists any brawler that's missing from data.js, with a line you can paste in.</p>
+      <button class="btn primary" id="checkBtn" data-i18n="check.btn">Check now</button>
+      <div id="checkOut" style="margin-top:8px"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="box" id="modalBox"></div></div>
+<div class="modal" id="mapModal" hidden>
+  <div class="box mapbox">
+    <div class="mh"><h2 id="mapTitle">Pick the map</h2><button class="btn" style="margin-left:auto" data-mapclose>✕</button></div>
+    <input class="search" id="mapSearch" type="search" data-i18n-ph="mappick.search" placeholder="Search map" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin:8px 0">
+    <div class="mapgrid" id="mapGrid"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="lang.js"></script>
+<!-- live-stats.js is created by "Update live stats.bat"; the app works without it -->
+<script src="live-stats.js" onerror="window.LIVE_STATS = null"></script>
+<script src="app.js"></script>
+</body>
+</html>

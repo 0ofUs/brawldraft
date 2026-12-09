@@ -1,0 +1,12 @@
+# Only the website itself goes online (GitHub Pages). Everything else stays on this PC.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/app.js
+!/data.js
+!/lang.js
+!/live-stats.js
+!/img/
+desktop.ini
+Thumbs.db
